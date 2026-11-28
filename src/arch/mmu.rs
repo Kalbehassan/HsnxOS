@@ -65,6 +65,12 @@ impl PageTableEntry {
     }
 }
 
+impl Default for PageTableEntry {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub fn enforce_wx(entry: &PageTableEntry) -> bool {
     !(entry.writable() && entry.executable())
 }

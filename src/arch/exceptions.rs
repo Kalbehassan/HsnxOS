@@ -19,6 +19,7 @@ pub fn handle_irq() {
     timer::Timer::ack();
     crate::arch::uart::UART.puts("[IRQ] preemption tick\n");
 }
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
 pub fn handle_sync_frame(frame: *const ExceptionFrame) {
     if frame.is_null() {
         crate::arch::uart::UART.puts("[FAULT] invalid exception frame\n");
@@ -31,8 +32,13 @@ pub fn handle_sync_frame(frame: *const ExceptionFrame) {
 
 pub fn handle_sync(frame: &ExceptionFrame) {
     let esr: u64;
+    #[cfg(target_arch = "aarch64")]
     unsafe {
         core::arch::asm!("mrs {}, esr_el1", out(reg) esr, options(nomem, nostack));
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        esr = 0;
     }
     let ec = (esr >> 26) & 0x3f;
     if ec == 0x15 {

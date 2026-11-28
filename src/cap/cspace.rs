@@ -53,11 +53,9 @@ impl CSpace {
             .lookup(source, CapRights::READ)
             .ok_or("invalid capability")?
             .revoke_root();
-        for slot in &mut self.slots {
-            if let Some(candidate) = slot {
-                if candidate.revoke_root() == root {
-                    candidate.revoked = true;
-                }
+        for candidate in self.slots.iter_mut().flatten() {
+            if candidate.revoke_root() == root {
+                candidate.revoked = true;
             }
         }
         Ok(())
@@ -73,5 +71,11 @@ impl CSpace {
     }
     pub fn depth(&self) -> u64 {
         self.depth
+    }
+}
+
+impl Default for CSpace {
+    fn default() -> Self {
+        Self::new()
     }
 }

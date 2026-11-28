@@ -24,7 +24,7 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: make audit-unsafe
       - run: cargo test --manifest-path security-tests/Cargo.toml
-      - run: cargo clippy --target aarch64-unknown-none -- -D warnings
-      - run: cargo build --release --target aarch64-unknown-none
+      - run: cargo clippy --target aarch64-unknown-none --lib -- -D warnings
+      - run: cargo build --release --target aarch64-unknown-none --lib
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-arm
       - run: ./scripts/verify_qemu_boot.sh

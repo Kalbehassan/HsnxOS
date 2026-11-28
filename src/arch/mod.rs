@@ -31,6 +31,6 @@ pub fn next_capability_token() -> u64 {
         }
         #[cfg(not(target_arch = "aarch64"))]
         let counter = 0x48534e58_0001;
-        counter ^ 0x48534e58_0000
+        counter ^ 0x4853_4e58_0000
     }
 }

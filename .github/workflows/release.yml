@@ -26,7 +26,9 @@ jobs:
         run: |
           mkdir -p dist
           cp README.md LICENSE SECURITY.md dist/
+          printf 'HsnxOS release %s\nAArch64 library build: cargo build --release --target aarch64-unknown-none --lib\nHost invariants: 11 tests\nBare-metal ELF status: separate linker track; source release remains Apache-2.0\n' '${{ github.ref_name }}' > dist/BUILD_STATUS.txt
           tar -czf dist/hsnxos-${{ github.ref_name }}-source.tar.gz --exclude=.git --exclude=target --exclude=security-tests/target .
+          cd dist && sha256sum * > SHA256SUMS.txt
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:

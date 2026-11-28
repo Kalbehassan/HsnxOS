@@ -6,8 +6,8 @@ pub static GIC: Gic = Gic;
 impl Gic {
     pub fn init(&self) {
         unsafe {
-            core::ptr::write_volatile((GIC_DIST + 0) as *mut u32, 1);
-            core::ptr::write_volatile((GIC_CPU + 0) as *mut u32, 1);
+            core::ptr::write_volatile(GIC_DIST as *mut u32, 1);
+            core::ptr::write_volatile(GIC_CPU as *mut u32, 1);
             core::ptr::write_volatile((GIC_CPU + 4) as *mut u32, 0xff);
         }
     }

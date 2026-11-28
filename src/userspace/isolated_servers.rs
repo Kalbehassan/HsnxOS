@@ -21,6 +21,11 @@ impl VfsServer {
         self.endpoint.badge
     }
 }
+impl Default for VfsServer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 pub struct AuditServer {
     endpoint: Endpoint,
@@ -44,5 +49,10 @@ impl AuditServer {
     }
     pub fn endpoint_badge(&self) -> u64 {
         self.endpoint.badge
+    }
+}
+impl Default for AuditServer {
+    fn default() -> Self {
+        Self::new()
     }
 }
