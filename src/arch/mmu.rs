@@ -23,6 +23,7 @@ impl Asid {
 
 pub fn switch_asid(asid: Asid, table_base: u64) {
     let ttbr0 = ((asid.0 as u64) << 48) | (table_base & 0x0000_ffff_ffff_f000);
+    #[cfg(target_arch = "aarch64")]
     unsafe {
         core::arch::asm!(
             "msr ttbr0_el1, {}",
@@ -34,6 +35,8 @@ pub fn switch_asid(asid: Asid, table_base: u64) {
             options(nostack)
         );
     }
+    #[cfg(not(target_arch = "aarch64"))]
+    let _ = ttbr0;
 }
 
 #[derive(Clone, Copy)]

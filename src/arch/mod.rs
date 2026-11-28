@@ -21,6 +21,7 @@ pub fn next_capability_token() -> u64 {
     #[cfg(not(feature = "std-test"))]
     {
         let counter: u64;
+        #[cfg(target_arch = "aarch64")]
         unsafe {
             core::arch::asm!(
                 "mrs {}, cntpct_el0",
@@ -28,6 +29,8 @@ pub fn next_capability_token() -> u64 {
                 options(nomem, nostack)
             );
         }
+        #[cfg(not(target_arch = "aarch64"))]
+        let counter = 0x48534e58_0001;
         counter ^ 0x48534e58_0000
     }
 }
