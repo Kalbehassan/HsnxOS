@@ -1,0 +1,36 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-none
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo test --manifest-path security-tests/Cargo.toml
+      - run: make audit-unsafe
+      - run: cargo build --release --target aarch64-unknown-none --lib
+      - name: Package downloadable source metadata
+        run: |
+          mkdir -p dist
+          cp README.md LICENSE SECURITY.md dist/
+          tar -czf dist/hsnxos-${{ github.ref_name }}-source.tar.gz --exclude=.git --exclude=target --exclude=security-tests/target .
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ !startsWith(github.ref_name, 'v') || contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') }}
+          files: |
+            dist/*

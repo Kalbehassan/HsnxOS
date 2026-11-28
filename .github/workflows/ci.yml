@@ -1,0 +1,30 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  formal-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: model-checking/kani-github-action@v1
+        with:
+          command: cargo kani --lib --features std-test
+
+  verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-none
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: make audit-unsafe
+      - run: cargo test --manifest-path security-tests/Cargo.toml
+      - run: cargo clippy --target aarch64-unknown-none -- -D warnings
+      - run: cargo build --release --target aarch64-unknown-none
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-arm
+      - run: ./scripts/verify_qemu_boot.sh

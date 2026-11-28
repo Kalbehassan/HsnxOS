@@ -1,0 +1,8 @@
+[package]
+name = "hsnxos-security-tests"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hsnxos = { path = "..", features = ["std-test"] }

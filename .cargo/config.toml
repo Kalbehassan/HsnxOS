@@ -1,0 +1,4 @@
+[build]
+# AArch64 builds are selected explicitly by Make/CI.
+
+[target.aarch64-unknown-none]
