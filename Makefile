@@ -1,6 +1,6 @@
 TARGET := aarch64-unknown-none
 
-.PHONY: build run-qemu test-security test-qemu lint audit-unsafe verify-kani run-qemu-disk test-all
+.PHONY: build run-qemu setup-voice check-jarvis-config jarvis run-voice test-security test-jarvis test-qemu lint audit-unsafe verify-kani run-qemu-disk test-all
 
 build:
 	cargo build --release --target $(TARGET)
@@ -8,8 +8,24 @@ build:
 run-qemu:
 	qemu-system-aarch64 -M virt -cpu cortex-a72 -nographic -serial mon:stdio -kernel target/$(TARGET)/release/hsnxos
 
+setup-voice:
+	@test -x .venv/bin/python || python3 -m venv .venv
+	.venv/bin/python -m pip install -r scripts/voice-requirements.txt
+
+check-jarvis-config:
+	@test -n "$$OPENAI_API_KEY" || (echo "Set OPENAI_API_KEY in this terminal, then run make jarvis."; exit 1)
+
+jarvis: check-jarvis-config setup-voice build
+	@test -n "$$OPENAI_API_KEY" || (echo "Set OPENAI_API_KEY in this terminal, then run make jarvis."; exit 1)
+	.venv/bin/python scripts/jarvis_voice.py $(JARVIS_ARGS)
+
+run-voice: jarvis
+
 test-security:
 	cargo test --manifest-path security-tests/Cargo.toml
+
+test-jarvis:
+	python3 -m unittest discover -s scripts -p 'test_*.py'
 
 test-qemu:
 	./scripts/verify_qemu_boot.sh

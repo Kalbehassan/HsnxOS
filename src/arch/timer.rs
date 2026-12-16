@@ -18,9 +18,6 @@ impl Timer {
         true
     }
     pub fn ack() {
-        #[cfg(target_arch = "aarch64")]
-        unsafe {
-            core::arch::asm!("msr cntp_tval_el0, xzr", options(nostack));
-        }
+        Self::arm(10_000_000);
     }
 }

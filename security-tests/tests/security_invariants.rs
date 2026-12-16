@@ -50,6 +50,9 @@ fn svc_gate_accepts_only_kernel_protocol_numbers() {
 #[test]
 fn shell_exposes_phase_two_security_commands() {
     use hsnxos::userspace::Shell;
+    assert!(Shell::execute("jarvis").contains("JARVIS online"));
+    assert!(Shell::execute("briefing").contains("AArch64"));
+    assert!(Shell::execute("diagnostics").contains("W^X"));
     assert!(Shell::execute("vfs-write").contains("authenticated"));
     assert!(Shell::execute("attack-tamper").contains("tamper detected"));
     assert!(Shell::execute("attack-el0-priv").contains("EL0"));

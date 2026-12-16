@@ -1,3 +1,4 @@
+.section .text.vectors, "ax"
 .balign 0x800
 .global vectors
 vectors:

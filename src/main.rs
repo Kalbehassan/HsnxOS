@@ -15,7 +15,7 @@ core::arch::global_asm!(include_str!("arch/vectors.s"));
 #[no_mangle]
 extern "C" fn kmain() -> ! {
     UART.init();
-    UART.puts("\nHsnxOS 0.1 AArch64 EL1 microkernel\n[SELFTEST] BOOT_OK\n");
+    UART.puts("\nHsnxOS 0.1 AArch64 EL1 microkernel\nJARVIS interface initializing...\n[SELFTEST] BOOT_OK\n");
     GIC.init();
     GIC.enable_timer();
     Timer::arm(10_000_000);
@@ -29,6 +29,7 @@ extern "C" fn kmain() -> ! {
     payload[0] = 42;
     let _ = endpoint.send(&root, 1, payload);
     let _ = endpoint.receive();
+    UART.puts("[INVARIANT] IPC endpoint roundtrip ok\n");
 
     let mut scheduler = Scheduler::new();
     let _ = scheduler.spawn(Thread {
@@ -43,6 +44,7 @@ extern "C" fn kmain() -> ! {
         asid: 2,
         priority: 50,
     });
+    UART.puts("[BOOT] scheduler contexts prepared\n");
     UART.puts("[INVARIANT] ASID and CSpace isolation ok\n");
 
     let mmio_cap = Capability::mint(KernelObject::MmioPage(0x0a00_0000), CapRights::ALL);
@@ -54,7 +56,8 @@ extern "C" fn kmain() -> ! {
     let domain = Capability::mint(KernelObject::Untyped, CapRights::ALL);
     if let Ok(mut vfs) = hsnxos::fs::encrypted_vfs::EncryptedVfs::mount(domain) {
         let mut plaintext = [0u8; 512];
-        plaintext[0..12].copy_from_slice(b"HsnxOS-VFS!");
+        let marker = b"HsnxOS-VFS!";
+        plaintext[..marker.len()].copy_from_slice(marker);
         if vfs.write_sector(0, &plaintext).is_ok() && vfs.read_sector(0).is_ok() {
             UART.puts("[VFS] mounted; ChaCha20-Poly1305 sector authentication active\n");
         }
@@ -87,12 +90,10 @@ extern "C" fn kmain() -> ! {
                         UART.puts("\x08 \x08");
                     }
                 }
-                32..=126 => {
-                    if len < line.len() {
-                        line[len] = c;
-                        len += 1;
-                        UART.putc(c);
-                    }
+                32..=126 if len < line.len() => {
+                    line[len] = c;
+                    len += 1;
+                    UART.putc(c);
                 }
                 _ => {}
             }

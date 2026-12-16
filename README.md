@@ -10,7 +10,7 @@ HsnxOS is a Rust no_std capability microkernel targeting AArch64 QEMU `virt`, wi
 
 ```text
                     ┌──────────────────────────┐
-                    │   hsnx-sh> UART shell    │
+                    │         JARVIS          │
                     └───────┬──────────┬───────┘
                             │ IPC  │ IPC
               ┌─────────────▼──┐ ┌─▼─────────────┐
@@ -48,7 +48,28 @@ make lint
 make audit-unsafe
 ```
 
-Inside QEMU, use `help`, `status`, `invariants`, `sim-wx`, `sim-ipc`, `sim-revoke`, `vfs-write`, `vfs-read`, `attack-tamper`, `attack-el0-priv`, `asid-status`, or `reboot` at the `hsnx-sh>` prompt.
+Inside QEMU, use the `JARVIS >` UART prompt. Start with `briefing`, `diagnostics`, or `status`; existing commands include `help`, `invariants`, `sim-wx`, `sim-ipc`, `sim-revoke`, `vfs-write`, `vfs-read`, `attack-tamper`, `attack-el0-priv`, `asid-status`, and `reboot`.
+
+### Jarvis voice agent
+
+Jarvis runs on the host and connects its voice conversation to HsnxOS in QEMU; it does not run inside the `no_std` kernel or change your Mac's boot settings. The end-to-end loop captures speech from your microphone, transcribes it with OpenAI, generates a conversational response with the OpenAI Responses API, speaks the reply with OpenAI text-to-speech, and can call fixed HsnxOS status/security tools. The model has no host shell, filesystem, or arbitrary UART-command access. API usage is billed by OpenAI; audio is sent to OpenAI for transcription and speech generation.
+
+Run `make jarvis` to automatically create a repository-local Python environment, install voice dependencies, build HsnxOS, and start Jarvis in QEMU. Set `OPENAI_API_KEY` in the same terminal first. The launch does not change host boot settings. Use `make jarvis JARVIS_ARGS="--no-tts"` for text-only replies. See the [Jarvis User Guide](JARVIS_USER_GUIDE.md) for prerequisites, voice usage, privacy notes, and troubleshooting.
+
+1. Build the kernel with `make build`.
+2. Create and activate a project-local Python virtual environment, then install `scripts/voice-requirements.txt` into it:
+
+      ```bash
+      python3 -m venv .venv
+      source .venv/bin/activate
+      python3 -m pip install -r scripts/voice-requirements.txt
+      ```
+
+      PyAudio may require PortAudio to be installed on macOS. This is a host audio prerequisite; it is not part of HsnxOS.
+3. Set `OPENAI_API_KEY` in your terminal environment and grant Terminal microphone permission when macOS asks.
+4. Run `make run-voice`.
+
+Speak naturally; no fixed wake-word prefix is required. Ask for a status or a security check, or have a conversation. Say “stop listening” or press Ctrl-C to exit. Default models are `gpt-4o-mini-transcribe` for transcription, `gpt-4.1-mini` for conversation/tool calls, and `gpt-4o-mini-tts` for speech. Override them with `JARVIS_TRANSCRIPTION_MODEL`, `JARVIS_TEXT_MODEL`, and `JARVIS_SPEECH_MODEL`; select the speech voice using `JARVIS_VOICE`. Use `--no-tts` for text-only replies. The agent's identity/name is Jarvis.
 
 ## Search terms
 

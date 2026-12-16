@@ -6,6 +6,13 @@ pub const SYS_CAP_DERIVE: u64 = 3;
 pub const SYS_CAP_REVOKE: u64 = 4;
 pub const SYS_YIELD: u64 = 5;
 
+fn uart_hex(value: u64) {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    for shift in (0..16).rev() {
+        crate::arch::uart::UART.putc(DIGITS[((value >> (shift * 4)) & 0xf) as usize]);
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct ExceptionFrame {
@@ -55,7 +62,24 @@ pub fn handle_sync(frame: &ExceptionFrame) {
             crate::arch::uart::UART.puts("[SVC] denied: invalid syscall or slot\n");
         }
     } else {
-        crate::arch::uart::UART.puts("[FAULT] translation/W^X fault contained at EL1\n");
+        let far: u64;
+        #[cfg(target_arch = "aarch64")]
+        unsafe {
+            core::arch::asm!("mrs {}, far_el1", out(reg) far, options(nomem, nostack));
+        }
+        #[cfg(not(target_arch = "aarch64"))]
+        {
+            far = 0;
+        }
+        crate::arch::uart::UART.puts("[FAULT] EC=");
+        uart_hex(ec);
+        crate::arch::uart::UART.puts(" ESR=");
+        uart_hex(esr);
+        crate::arch::uart::UART.puts(" ELR=");
+        uart_hex(frame.elr_el1);
+        crate::arch::uart::UART.puts(" FAR=");
+        uart_hex(far);
+        crate::arch::uart::UART.puts("\n");
     }
     let _ = frame.elr_el1;
 }
